@@ -31,3 +31,26 @@ hoso,P002,split,ro_ri_nguoi,cao,Ô 3,"P002: 1 clip train, 5 clip test (cab_2094.
 hoso,ma_tran,khau_trang|dem_ir,o_thieu,tb,Ô 1,ô khau_trang × dem_ir: 7 clip thật < mục tiêu 10
 hoso,ma_tran,khau_trang|nang_gat,o_thieu,tb,Ô 1,ô khau_trang × nang_gat: 0 clip thật < mục tiêu 10
 hoso,ma_tran,khau_trang|ham,o_thieu,tb,Ô 1,ô khau_trang × ham: 8 clip thật < mục tiêu 10
+dms,cab_1001,286-348,su_kien_vs_frame,cao,DMS,dòng 3: yawn chỉ 3/63 frame mouth=yawn
+dms,cab_1001,226-288,frame_thieu_su_kien,cao,DMS,mouth=yawn liên tục 63 frame nhưng không có sự kiện yawn phủ (phủ 3)
+dms,cab_1003,230-277,frame_thieu_su_kien,cao,DMS,eye=closed liên tục 48 frame nhưng không có sự kiện eyes_closed phủ (phủ 0)
+dms,cab_1004,70-109,su_kien_vs_frame,cao,DMS,dòng 6: eyes_closed có 18 frame eye=open (92-109)
+dms,cab_1004,300-304,gia_tri_khong_hop_le,tb,DMS,"gaze='' không thuộc ['road', 'mirror', 'cluster', 'side', 'phone']"
+dms,cab_1007,156-194,su_kien_vs_frame,cao,DMS,dòng 10: eyes_closed có 6 frame eye=open (189-194)
+dms,cab_1007,156-185,chong_lan,cao,DMS,dòng 9 (150-185) và dòng 10 (156-194): hai sự kiện eyes_closed chồng nhau
+dms,cab_1003,154-171,ear_vs_nhan,tb,DMS × Bài 3,eye=open 18 frame mà EAR thấp: mattrai min 0.027 < 45% mức mở 0.210
+dms,cab_1004,92-109,ear_vs_nhan,tb,DMS × Bài 3,eye=open 18 frame mà EAR thấp: matphai min 0.025 < 45% mức mở 0.303; mattrai min 0.021 < 45% mức mở 0.298
+dms,cab_1002,30-60,dao_trai_phai,cao,Bài 3,"x TB bên trái >= bên phải ảnh: mattrai/matphai, longmaytrai/longmayphai"
+dms,cab_1005,200-209,trung_point_id,cao,Bài 3,group F1: Point ID 20 lặp 2 lần
+dms,cab_1006,20-80,thieu_skeleton,cao,Bài 3,không có điểm nào của skeleton longmayphai
+dms,cab_1006,220-230,occ_va_out,cao,Bài 3,điểm 27 vừa occluded=1 vừa outside=1
+oms,17,ann=117,thieu_mat_na,cao,Bài 2,S2: belt=fastened nhưng không có mặt nạ diagonal cùng ghế
+oms,19,ann=131;132,mat_na_trung,cao,Bài 2,Mặt nạ #131 và #132: giao 1806/1971 pixel = 91.6% diện tích mặt nạ nhỏ hơn (>30%)
+oms,21,ann=146;145,mat_na_phu_tay,cao,Bài 2,"S1: mặt nạ diagonal #146 phủ cổ tay Visible 10=(996.8,597)"
+oms,33,ann=219,thieu_mat_na,cao,Bài 2,S5: belt=fastened nhưng không có mặt nạ diagonal cùng ghế
+oms,38,ann=246,thieu_mat_na,cao,Bài 2,S4: belt=fastened nhưng không có mặt nạ diagonal cùng ghế
+oms,23,ann=160,pose_dao_lr,cao,Bài 4,vai: x(7) >= x(6); hông: x(13) >= x(12)
+oms,26,ann=180,pose_occ_out,cao,Bài 4,Điểm vừa Occluded vừa Outside: 14
+oms,28,ann=194,pose_thieu_scope,cao,Bài 4,"Chỉ 5 điểm Visible, còn mốc đầu nhưng thiếu UNCERTAIN_SCOPE"
+oms,31,ann=206,thieu_pose,cao,Bài 4,person không có skeleton pose
+dms,cab_1008,124-175,mar_vs_nhan,tb,DMS × Bài 3,"MAR > 0.5 mà mouth không phải yawn: 52 frame, nhãn {'closed': 20, 'talk': 32}"
