@@ -352,7 +352,45 @@ def tuychon_danh_tinh_nang_cao(L):
 def tuychon_dms_mar_kich_ban(L):
     """(+) MAR (môi trong 42/46, 44/48) cao >= 10 frame mà mouth không phải yawn; số sự kiện
     theo kich_ban.csv (cột su_kien_ky_vong) khác số sự kiện đã gán -> cờ cấp clip (vi_tri trống)."""
-    pass
+    # Ngưỡng MAR chọn từ dữ liệu lô luyện: frame yawn có MAR >= 0,6; nói/ngậm <= 0,3 -> lấy 0,5 ở giữa.
+    MAR_CAO, MAR_THAP, DAI_MIN = 0.5, 0.3, 10
+    for clip, frs in L["frames"].items():
+        so_frame = [int(r["frame"]) for r in frs]
+        ms = [mar(diem_dung_duoc(L, clip, f)) for f in so_frame]   # None khi môi Outside (khẩu trang) -> bỏ qua
+        # ngáp bỏ sót: MAR cao mà mouth không phải yawn (bỏ occluded)
+        cao = [m is not None and m > MAR_CAO and r["mouth"] not in ("yawn", "occluded") for m, r in zip(ms, frs)]
+        # nói/ngậm bị ghi yawn: mouth=yawn mà MAR thấp
+        thap = [m is not None and m < MAR_THAP and r["mouth"] == "yawn" for m, r in zip(ms, frs)]
+        for ds, mo_ta in ((cao, f"MAR > {MAR_CAO} mà mouth không phải yawn"), (thap, f"mouth=yawn mà MAR < {MAR_THAP}")):
+            for i, j in runs(ds):
+                if j - i + 1 >= DAI_MIN:
+                    nhan = Counter(frs[k]["mouth"] for k in range(i, j + 1))
+                    flag("dms", clip, f"{so_frame[i]}-{so_frame[j]}", "mar_vs_nhan", "tb", "DMS × Bài 3",
+                         f"{mo_ta}: {j - i + 1} frame, nhãn {dict(nhan)}")
+
+    # Số lần xảy ra so với kịch bản, đếm theo đoạn nhãn frame đủ dài (hành vi thật trong clip).
+    # Sự kiện thiếu / đặt lệch / chồng / quá ngắn đã có cờ TODO-3 và checker cơ bản, nên không cờ lặp ở đây;
+    # chỉ cờ khi chính hành vi trong clip lệch kịch bản (vd kịch bản ngáp 2 lần mà clip chỉ ngáp 1).
+    COT = {"eyes_closed": ("eye", "closed"), "yawn": ("mouth", "yawn"), "phone": ("gaze", "phone")}
+    def so_lan(clip, ten):
+        frs = L["frames"][clip]; so_frame = [int(r["frame"]) for r in frs]
+        cot, gt = COT[ten]
+        return sum(so_frame[j] - so_frame[i] + 1 >= SO_FRAME_TOI_THIEU[ten]
+                   for i, j in runs([r[cot] == gt for r in frs]))
+    kb_clip = {r["file"].rsplit(".", 1)[0]: r["scenario"] for r in L["manifest"]}
+    for clip in L["frames"]:
+        kb = L["kich_ban"].get(kb_clip.get(clip, ""))
+        if not kb:
+            continue
+        ky_vong = Counter()
+        for phan in kb["su_kien_ky_vong"].split(";"):
+            if "=" in phan:
+                ten, n = phan.split("="); ky_vong[ten.strip()] = int(n)
+        thuc = {t: so_lan(clip, t) for t in COT}
+        lech = {t: (ky_vong[t], thuc[t]) for t in COT if ky_vong[t] != thuc[t]}
+        if lech:
+            flag("dms", clip, "", "lech_kich_ban", "thap", "DMS",
+                 f"{kb['scenario']}: " + "; ".join(f"{t} kỳ vọng {a}, nhãn frame có {b} đoạn" for t, (a, b) in sorted(lech.items())))
 
 def tuychon_oms_nang_cao(L):
     """(+) seat theo hông (trung điểm pose 12–13 nằm trong vùng ghế nào, so_do_ghe.json);
