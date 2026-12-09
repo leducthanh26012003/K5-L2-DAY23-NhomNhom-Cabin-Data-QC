@@ -285,7 +285,33 @@ def todo4_dms_ear(L):
     Đừng dùng một ngưỡng chung 0,2 cho mọi người: thử rồi xem clip đeo kính trong lô luyện.
     Mỗi cờ là câu hỏi: nhãn sai (mắt nhắm thật) hay điểm Bài 3 sai (lóa kính)? -> mở video.
     """
-    pass
+    TI_LE, DAI_MIN = 0.45, 5
+    for clip, frs in L["frames"].items():
+        so_frame = [int(r["frame"]) for r in frs]
+        ear = {m: [] for m in EAR_DIEM}                       # mắt -> EAR từng frame (None nếu thiếu điểm)
+        for f in so_frame:
+            diem = diem_dung_duoc(L, clip, f)
+            for m in EAR_DIEM:
+                ear[m].append(ear_mat(diem, m))
+        mo = [r["eye"] == "open" for r in frs]
+        thap = [False] * len(frs)                             # frame eye=open mà ít nhất một mắt EAR thấp
+        muc_mo, mat_thap = {}, defaultdict(set)
+        for m, ds in ear.items():
+            gt_mo = [v for v, o in zip(ds, mo) if o and v is not None]
+            if not gt_mo:
+                continue
+            muc_mo[m] = statistics.median(gt_mo)            # mức "mắt mở" riêng của clip, riêng từng mắt
+            for i, v in enumerate(ds):
+                if mo[i] and v is not None and v < TI_LE * muc_mo[m]:
+                    thap[i] = True; mat_thap[i].add(m)
+        for i, j in runs(thap):
+            if j - i + 1 < DAI_MIN:
+                continue
+            mats = sorted(set().union(*(mat_thap[k] for k in range(i, j + 1))))
+            nho = {m: min(ear[m][k] for k in range(i, j + 1) if ear[m][k] is not None) for m in mats}
+            flag("dms", clip, f"{so_frame[i]}-{so_frame[j]}", "ear_vs_nhan", "tb", "DMS × Bài 3",
+                 f"eye=open {j - i + 1} frame mà EAR thấp: " +
+                 "; ".join(f"{m} min {nho[m]:.3f} < 45% mức mở {muc_mo[m]:.3f}" for m in mats))
 
 def todo5_bai3_cau_truc(L):
     """TODO-5 (Bài 3, Facial Landmark 50). Với mỗi (clip, frame):
