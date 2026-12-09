@@ -321,7 +321,39 @@ def todo5_bai3_cau_truc(L):
       longmaytrai (0–4) nhỏ hơn longmayphai (5–9).
     Gộp các frame liền nhau bằng gop_frame() để báo theo đoạn.
     """
-    pass
+    CAP_LR = (("mattrai", "matphai"), ("longmaytrai", "longmayphai"))
+    for clip, frs in L["frames"].items():
+        loi = defaultdict(list)                       # (quy_tac, chi_tiet) -> [frame]
+        for f in (int(r["frame"]) for r in frs):
+            dong = L["diem"].get((clip, f), [])
+            if not dong:
+                continue                              # frame không có điểm nào: không phải lỗi cấu trúc skeleton
+            # Point ID lặp trong group
+            dem = Counter((p["group"], int(p["point_id"])) for p in dong)
+            for (g, pid), n in sorted(dem.items()):
+                if n > 1:
+                    loi[("trung_point_id", f"group {g}: Point ID {pid} lặp {n} lần")].append(f)
+            # skeleton thiếu hẳn
+            co = {p["skeleton"] for p in dong}
+            for sk in SKELETON:
+                if sk not in co:
+                    loi[("thieu_skeleton", f"không có điểm nào của skeleton {sk}")].append(f)
+            # vừa Occluded vừa Outside
+            for p in dong:
+                if p["occluded"] == "1" and p["outside"] == "1":
+                    loi[("occ_va_out", f"điểm {p['point_id']} vừa occluded=1 vừa outside=1")].append(f)
+            # trái/phải theo ảnh: x trung bình skeleton trái < skeleton phải
+            xs = defaultdict(list)
+            for p in dong:
+                if p["x"] != "" and p["outside"] == "0":
+                    xs[p["skeleton"]].append(float(p["x"]))
+            dao = [f"{trai}/{phai}" for trai, phai in CAP_LR
+                   if xs[trai] and xs[phai] and statistics.mean(xs[trai]) >= statistics.mean(xs[phai])]
+            if dao:                                   # một cờ cho mỗi đoạn, ghi rõ cặp nào đảo
+                loi[("dao_trai_phai", "x TB bên trái >= bên phải ảnh: " + ", ".join(dao))].append(f)
+        for (qt, ct), ds in loi.items():
+            for a, b in gop_frame(ds):
+                flag("dms", clip, f"{a}-{b}", qt, "cao", "Bài 3", ct)
 
 def todo6_bai2_mat_na(L):
     """TODO-6 (Bài 2, mặt nạ dây an toàn; category 'seatbelt', attributes part/seat).
