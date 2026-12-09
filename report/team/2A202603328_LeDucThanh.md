@@ -2,7 +2,7 @@
 
 - MSSV: 2A202603328
 - Họ và tên: Lê Đức Thanh
-- Tên nhóm: (điền theo TEAM.md)
+- Tên nhóm: NhomNhom
 
 ## Phần việc và bằng chứng
 

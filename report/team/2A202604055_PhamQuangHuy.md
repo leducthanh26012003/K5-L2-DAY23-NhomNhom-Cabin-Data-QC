@@ -4,7 +4,7 @@
 - Họ và tên: **Phạm Quang Huy**
 - Tên nhóm: nhomnhom
 - Level/lớp: **L2**
-- Người kiểm chéo theo phân công: **Phạm Trần Anh** (đang chờ kiểm chéo)
+- Người kiểm chéo theo phân công: **Phạm Trần Anh** (đã xác nhận kết quả kiểm chéo ngày 09/12/2026)
 
 ## Phần việc và bằng chứng
 
@@ -39,7 +39,7 @@ Trên CAB-L01, phiên bản hoàn thành riêng phần OMS trước khi tích h�
 
 Sau khi tích hợp TODO-3/4/5 và phần MAR/kịch bản của nhóm, bộ 15 kiểm thử vẫn đạt; bộ thử TODO-5 tạo đúng 5 cờ cho 5 ca sai và 0 cờ cho 5 ca đúng. Lô luyện tạo **39 cờ**, đạt precision bắt buộc **89,7%** và recall bắt buộc **100,0%** (26/26 lỗi bắt buộc). Report chính [ket-qua/report_CAB-B01.csv](../../ket-qua/report_CAB-B01.csv) đã được tái tạo từ code tích hợp, gồm **55 cờ**, trong đó vẫn có **12 cờ OMS mức cao**. Đây không phải kết quả chấm CAB-B01 vì lô này không có đáp án công khai.
 
-Trước khi tích hợp code của nhóm, trên CAB-B01, report thử `local/report_Huy.csv` có **41 cờ**, trong đó có **12 cờ OMS mức cao**. Cả 12 cờ đã có dòng đối chiếu trong [ket-qua/issue_list.csv](../../ket-qua/issue_list.csv), từ **I-047 đến I-058**. Các mã OMS được đổi từ I-031–I-042 sang I-047–I-058 khi tích hợp để giữ nguyên mã issue DMS của nhóm và tránh trùng mã. Bảng dưới tóm tắt kết luận hiện tại và việc đề xuất xử lý; các mục vẫn chờ Phạm Trần Anh kiểm chéo.
+Trước khi tích hợp code của nhóm, trên CAB-B01, report thử `local/report_Huy.csv` có **41 cờ**, trong đó có **12 cờ OMS mức cao**. Cả 12 cờ đã có dòng đối chiếu trong [ket-qua/issue_list.csv](../../ket-qua/issue_list.csv), từ **I-047 đến I-058**. Các mã OMS được đổi từ I-031–I-042 sang I-047–I-058 khi tích hợp để giữ nguyên mã issue DMS của nhóm và tránh trùng mã. Bảng dưới tóm tắt kết luận hiện tại và việc đề xuất xử lý; Phạm Trần Anh đã xác nhận cá nhân kết quả kiểm chéo các mục ngày 09/12/2026.
 
 | Issue | Ảnh / annotation | Kết quả đối chiếu và việc cần làm | Bằng chứng |
 | --- | --- | --- | --- |
@@ -75,4 +75,4 @@ Em cũng hiểu rằng `can_review=true` của trẻ là hàng chờ người ph
 
 Giới hạn của phần kiểm hiện tại là cổ tay chỉ đại diện một điểm nên có thể bỏ lọt mặt nạ phủ phần khác của tay. Ngưỡng giao mặt nạ tạo ứng viên cần kiểm, không tự quyết định xóa annotation. Quy tắc trái/phải ở vai và hông cũng không đánh giá đầy đủ chất lượng vị trí của cả skeleton. Việc đã phủ đủ 12 cờ OMS mức cao của phiên bản hiện tại không chứng minh lô không còn lỗi ngoài cờ.
 
-Em chưa triển khai hàm OMS nâng cao tùy chọn. Trước khi bàn giao cuối, em cần nhận kiểm chéo của Phạm Trần Anh và rà lại cờ OMS nếu script tích hợp thay đổi. Report chính đã được tái tạo khi tích hợp để Thanh tiếp tục soát hồ sơ nhóm. Ô 5 tự chấm đã tạo trong `local/`; em còn cần bổ sung bằng chứng cá nhân Day 16–20 và nộp riêng trên LMS theo hướng dẫn của lớp.
+Em chưa triển khai hàm OMS nâng cao tùy chọn. Trước khi bàn giao cuối, kết quả kiểm chéo đã được Phạm Trần Anh xác nhận ngày 09/12/2026; cần rà lại cờ OMS nếu script tích hợp thay đổi. Report chính đã được tái tạo khi tích hợp để Thanh tiếp tục soát hồ sơ nhóm. Ô 5 tự chấm đã tạo trong `local/`; em còn cần bổ sung bằng chứng cá nhân Day 16–20 và nộp riêng trên LMS theo hướng dẫn của lớp.

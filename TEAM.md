@@ -1,12 +1,12 @@
 # Nhóm Day 23 · Cabin Data QC
 
-- Tên nhóm
+- Tên nhóm: NhomNhom
 - Level/lớp: L2
-- URL fork public
+- URL fork public: https://github.com/leducthanh26012003/K5-L2-DAY23-NhomNhom-Cabin-Data-QC
 
 | MSSV | Họ và tên | Phần việc | Người kiểm chéo |
 | --- | --- | --- | --- |
-| | Lê Đức Thanh | Setup, tích hợp script. TODO-1 (phiếu đồng ý), TODO-2 (chia tập, ma trận). Xác nhận cờ hồ sơ. Chạy report cuối, soát fork | Phạm Trần Anh |
+| 2A202603328 | Lê Đức Thanh | Setup, tích hợp script. TODO-1 (phiếu đồng ý), TODO-2 (chia tập, ma trận). Xác nhận cờ hồ sơ. Chạy report cuối, soát fork | Phạm Trần Anh |
 | 2A202604043 | Nguyễn Viết Minh | TODO-3 (sự kiện ↔ frame), TODO-4 (EAR theo clip). Tùy chọn MAR/kịch bản. Xác nhận cờ DMS | Cao Văn Dương |
 | 2A202604056 | Cao Văn Dương | TODO-5 (Bài 3, landmark 50 điểm). Tùy chọn vị trí Bài 3. Xác nhận cờ Bài 3. Viết `ket-qua/prompt_ai.md` | Nguyễn Viết Minh |
 | 2A202604055 | Phạm Quang Huy | TODO-6 (mặt nạ dây), TODO-7 (pose 17 điểm). Tùy chọn OMS nâng cao. Xác nhận toàn bộ cờ OMS mức cao | Phạm Trần Anh |
