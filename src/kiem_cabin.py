@@ -140,7 +140,32 @@ def todo1_hoso_phieu(L):
       nguoi_tick = nguoi_tham_gia (tự nguyện), trang_thai khác da_rut.
     Gợi ý: báo theo từng file của manifest, doi_tuong = tên file.
     """
-    pass
+    o_tick = ("muc_dich", "du_lieu", "thoi_han", "rut_lai", "lien_he", "don_vi")
+    for r in L["manifest"]:
+        if r["source"].strip() != "real":
+            continue                                   # synthetic: không có người thật, không cần phiếu
+        f, pid, cid = r["file"], r["person_id"].strip(), r["consent_id"].strip()
+        if not cid:
+            flag("hoso", f, "consent_id", "thieu_phieu", "cao", "Ô 2", f"clip thật của {pid} không có consent_id")
+            continue
+        p = L["phieu"].get(cid)
+        if p is None:
+            flag("hoso", f, "consent_id", "phieu_khong_ton_tai", "cao", "Ô 2", f"{cid} không có trong phieu_dong_y.csv")
+            continue
+        if p["person_id"].strip() != pid:
+            flag("hoso", f, "consent_id", "phieu_sai_nguoi", "cao", "Ô 2",
+                 f"{cid} thuộc {p['person_id']}, clip là {pid}")
+            continue
+        loi = []
+        thieu = [k for k in o_tick if p.get(k, "").strip() != "1"]
+        if thieu:
+            loi.append("thiếu tick " + ",".join(thieu))
+        if p["nguoi_tick"].strip() != "nguoi_tham_gia":
+            loi.append(f"nguoi_tick={p['nguoi_tick']} (không tự nguyện)")
+        if p["trang_thai"].strip() == "da_rut":
+            loi.append(f"đã rút ngày {p['ngay_rut']}")
+        if loi:
+            flag("hoso", f, "consent_id", "phieu_khong_hop_le", "cao", "Ô 2", f"{cid}: " + "; ".join(loi))
 
 def todo2_hoso_chia_tap_ma_tran(L):
     """TODO-2 (Ô 1, Ô 3).
@@ -149,7 +174,34 @@ def todo2_hoso_chia_tap_ma_tran(L):
     b) Ma trận phủ: đếm clip THẬT theo (phu_kien của người, light). Phụ kiện lấy từ nguoi_tham_gia.csv
        qua person_id. Ô nào < muc_tieu.json["muc_tieu_moi_o"] -> flag("hoso", "ma_tran", "kinh|ham", "o_thieu", ...).
     """
-    pass
+    # a) chia tập
+    tap_cua_nguoi = defaultdict(lambda: defaultdict(list))   # person_id -> split -> [file]
+    for r in L["manifest"]:
+        f, split = r["file"], L["chia_tap"].get(r["file"], "").strip()
+        if r["source"].strip() != "real":
+            if split == "test":
+                flag("hoso", f, "split", "synth_trong_test", "cao", "Ô 3", "dữ liệu synthetic nằm trong tập test")
+            continue
+        if split:
+            tap_cua_nguoi[r["person_id"].strip()][split].append(f)
+    for pid, tap in sorted(tap_cua_nguoi.items()):
+        if "train" in tap and "test" in tap:
+            flag("hoso", pid, "split", "ro_ri_nguoi", "cao", "Ô 3",
+                 f"{pid}: {len(tap['train'])} clip train, {len(tap['test'])} clip test ({';'.join(tap['test'])})")
+    # b) ma trận phủ: clip thật theo (phụ kiện, light)
+    mt = L["muc_tieu"]
+    dem = Counter()
+    for r in L["manifest"]:
+        if r["source"].strip() != "real":
+            continue
+        pk = L["nguoi"].get(r["person_id"].strip(), {}).get("phu_kien", "").strip()
+        dem[(pk, r["light"].strip())] += 1
+    for pk in mt["hang"]:
+        for light in mt["cot"]:
+            n = dem[(pk, light)]
+            if n < mt["muc_tieu_moi_o"]:
+                flag("hoso", "ma_tran", f"{pk}|{light}", "o_thieu", "tb", "Ô 1",
+                     f"ô {pk} × {light}: {n} clip thật < mục tiêu {mt['muc_tieu_moi_o']}")
 
 def todo3_dms_su_kien_vs_frame(L):
     """TODO-3 (DMS). Đối chiếu hai chiều giữa events.csv và nhãn từng frame:
@@ -231,7 +283,7 @@ def main():
     ap.add_argument("lo"); ap.add_argument("--out", default="report.csv")
     a = ap.parse_args()
     L = nap_lo(a.lo)
-    for fn in (hoso_danh_tinh_co_ban, hoso_thieu_phieu_co_ban, dms_bang_su_kien, oms_bai1_co_ban,
+    for fn in (hoso_danh_tinh_co_ban, dms_bang_su_kien, oms_bai1_co_ban,
                todo1_hoso_phieu, todo2_hoso_chia_tap_ma_tran, todo3_dms_su_kien_vs_frame, todo4_dms_ear,
                todo5_bai3_cau_truc, todo6_bai2_mat_na, todo7_bai4_pose,
                tuychon_danh_tinh_nang_cao, tuychon_dms_mar_kich_ban, tuychon_oms_nang_cao, tuychon_bai3_vi_tri):
