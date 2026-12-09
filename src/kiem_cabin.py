@@ -242,16 +242,171 @@ def todo6_bai2_mat_na(L):
     - hai mặt nạ trùng nhau > 30% diện tích mặt nạ nhỏ hơn.
     Gợi ý: vẽ polygon ra ảnh nhị phân bằng PIL.ImageDraw.polygon rồi so pixel (numpy).
     """
-    pass
+    import numpy as np
+    from PIL import Image, ImageDraw
+
+    kich_thuoc = {im["id"]: (int(im["width"]), int(im["height"]))
+                  for im in L["coco"]["images"]}
+
+    for img, anns in L["anh"].items():
+        width, height = kich_thuoc[img]
+        mat_na = []
+        day_cheo = defaultdict(list)
+
+        for a in anns:
+            if L["ten_lop"][a["category_id"]] != "seatbelt":
+                continue
+            # Gộp tất cả polygon của một annotation thành một mặt nạ pixel.
+            im = Image.new("1", (width, height), 0)
+            draw = ImageDraw.Draw(im)
+            for poly in a.get("segmentation", []):
+                if len(poly) >= 6 and len(poly) % 2 == 0:
+                    draw.polygon(list(zip(poly[::2], poly[1::2])), fill=1)
+            mask = np.asarray(im, dtype=bool)
+            area = int(np.count_nonzero(mask))
+            if area == 0:
+                continue
+            mat_na.append((a, mask, area))
+            at = a.get("attributes", {})
+            if at.get("part") == "diagonal" and at.get("seat"):
+                day_cheo[at["seat"]].append((a, mask))
+
+        for person in anns:
+            if L["ten_lop"][person["category_id"]] != "person":
+                continue
+            at = person.get("attributes", {})
+            seat = at.get("seat")
+            if not seat:  # Thiếu seat được checker Bài 1 báo riêng.
+                continue
+            diagonals = day_cheo.get(seat, [])
+            if at.get("belt") == "fastened" and not diagonals:
+                flag("oms", img, f"ann={person['id']}", "thieu_mat_na", "cao", "Bài 2",
+                     f"{seat}: belt=fastened nhưng không có mặt nạ diagonal cùng ghế")
+
+            pts = L["pose"].get(person["id"], {})
+            for belt, mask in diagonals:
+                phu_tay = []
+                for k in (10, 11):
+                    p = pts.get(k)
+                    if (p is None or p.get("occluded") != "0" or p.get("outside") != "0"
+                            or p.get("x", "") == "" or p.get("y", "") == ""):
+                        continue
+                    x, y = float(p["x"]), float(p["y"])
+                    if 0 <= x < width and 0 <= y < height and mask[int(y), int(x)]:
+                        phu_tay.append(f"{k}=({x:g},{y:g})")
+                if phu_tay:
+                    flag("oms", img, f"ann={belt['id']};{person['id']}",
+                         "mat_na_phu_tay", "cao", "Bài 2",
+                         f"{seat}: mặt nạ diagonal #{belt['id']} phủ cổ tay Visible "
+                         + ", ".join(phu_tay))
+
+        # Mỗi cặp chỉ so một lần; dùng diện tích mask, không dùng bbox hay IoU.
+        for i, (a, mask_a, area_a) in enumerate(mat_na):
+            for b, mask_b, area_b in mat_na[i + 1:]:
+                giao = int(np.count_nonzero(mask_a & mask_b))
+                nho = min(area_a, area_b)
+                if giao * 10 > nho * 3:
+                    flag("oms", img, f"ann={a['id']};{b['id']}",
+                         "mat_na_trung", "cao", "Bài 2",
+                         f"Mặt nạ #{a['id']} và #{b['id']}: giao {giao}/{nho} pixel "
+                         f"= {100 * giao / nho:.1f}% diện tích mặt nạ nhỏ hơn (>30%)")
 
 def todo7_bai4_pose(L):
-    """TODO-7 (Bài 4, pose 17 điểm, L = trái ảnh = số lẻ).
-    - person không có skeleton nào;
-    - điểm vừa occluded=1 vừa outside=1;
-    - dưới 6 điểm Visible mà scope khác UNCERTAIN_SCOPE (khi còn mốc đầu 1–5);
-    - L/R theo ảnh: x(7) < x(6) và x(13) < x(12). KHÔNG kiểm cổ tay: khoanh tay là hợp lệ.
-    """
-    pass
+    """Kiểm pose: thiếu skeleton, trạng thái, scope và trái/phải."""
+
+    # Có tọa độ và không nằm ngoài ảnh.
+    def co_toa_do(p):
+        return (
+            p is not None
+            and p.get("x", "") != ""
+            and p.get("y", "") != ""
+            and p.get("outside") == "0"
+        )
+
+    # Visible: có tọa độ, không Outside và không Occluded.
+    def visible(p):
+        return co_toa_do(p) and p.get("occluded") == "0"
+
+    # Duyệt từng ảnh, rồi từng annotation trong ảnh.
+    for img, anns in L["anh"].items():
+        for person in anns:
+            if L["ten_lop"][person["category_id"]] != "person":
+                continue
+
+            ann_id = person["id"]
+            vi_tri = f"ann={ann_id}"
+            pts = L["pose"].get(ann_id, {})
+
+            # 1. Người không có skeleton pose.
+            if not pts:
+                flag(
+                    "oms", img, vi_tri,
+                    "thieu_pose", "cao", "Bài 4",
+                    "person không có skeleton pose"
+                )
+                continue
+
+            # 2. Điểm vừa Occluded vừa Outside.
+            loi_trang_thai = [
+                str(k) for k, p in pts.items()
+                if p.get("occluded") == "1"
+                and p.get("outside") == "1"
+            ]
+
+            if loi_trang_thai:
+                flag(
+                    "oms", img, vi_tri,
+                    "pose_occ_out", "cao", "Bài 4",
+                    "Điểm vừa Occluded vừa Outside: "
+                    + ",".join(loi_trang_thai)
+                )
+
+            # 3. Ít điểm Visible nhưng thiếu UNCERTAIN_SCOPE.
+            so_visible = sum(visible(p) for p in pts.values())
+
+            con_moc_dau = any(
+                co_toa_do(pts.get(k)) for k in MOC_DAU
+            )
+
+            co_scope = any(
+                p.get("scope", "").strip() == "UNCERTAIN_SCOPE"
+                for p in pts.values()
+            )
+
+            if (
+                con_moc_dau
+                and so_visible < NGUONG_POSE_VISIBLE
+                and not co_scope
+            ):
+                flag(
+                    "oms", img, vi_tri,
+                    "pose_thieu_scope", "cao", "Bài 4",
+                    f"Chỉ {so_visible} điểm Visible, "
+                    "còn mốc đầu nhưng thiếu UNCERTAIN_SCOPE"
+                )
+
+            # 4. Kiểm trái/phải ở vai và hông.
+            cap_dao = []
+
+            for r, l, ten_cap in (
+                (6, 7, "vai"),
+                (12, 13, "hông"),
+            ):
+                pr = pts.get(r)
+                pl = pts.get(l)
+
+                if co_toa_do(pr) and co_toa_do(pl):
+                    if float(pl["x"]) >= float(pr["x"]):
+                        cap_dao.append(
+                            f"{ten_cap}: x({l}) >= x({r})"
+                        )
+
+            if cap_dao:
+                flag(
+                    "oms", img, vi_tri,
+                    "pose_dao_lr", "cao", "Bài 4",
+                    "; ".join(cap_dao)
+                )
 
 # =====================================================================
 # TUỲ CHỌN (+)
