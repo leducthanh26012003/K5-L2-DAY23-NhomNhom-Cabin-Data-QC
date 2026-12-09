@@ -11,3 +11,7 @@ __pycache__/
 /report.csv
 /tam/
 /out/
+
+# Local self-assessment files may be submitted on GitHub per Lab Coach.
+/local/*
+!/local/tu_cham_*.csv
