@@ -40,4 +40,8 @@ dms,cab_1007,156-194,su_kien_vs_frame,cao,DMS,dòng 10: eyes_closed có 6 frame 
 dms,cab_1007,156-185,chong_lan,cao,DMS,dòng 9 (150-185) và dòng 10 (156-194): hai sự kiện eyes_closed chồng nhau
 dms,cab_1003,154-171,ear_vs_nhan,tb,DMS × Bài 3,eye=open 18 frame mà EAR thấp: mattrai min 0.027 < 45% mức mở 0.210
 dms,cab_1004,92-109,ear_vs_nhan,tb,DMS × Bài 3,eye=open 18 frame mà EAR thấp: matphai min 0.025 < 45% mức mở 0.303; mattrai min 0.021 < 45% mức mở 0.298
+dms,cab_1002,30-60,dao_trai_phai,cao,Bài 3,"x TB bên trái >= bên phải ảnh: mattrai/matphai, longmaytrai/longmayphai"
+dms,cab_1005,200-209,trung_point_id,cao,Bài 3,group F1: Point ID 20 lặp 2 lần
+dms,cab_1006,20-80,thieu_skeleton,cao,Bài 3,không có điểm nào của skeleton longmayphai
+dms,cab_1006,220-230,occ_va_out,cao,Bài 3,điểm 27 vừa occluded=1 vừa outside=1
 dms,cab_1008,124-175,mar_vs_nhan,tb,DMS × Bài 3,"MAR > 0.5 mà mouth không phải yawn: 52 frame, nhãn {'closed': 20, 'talk': 32}"
