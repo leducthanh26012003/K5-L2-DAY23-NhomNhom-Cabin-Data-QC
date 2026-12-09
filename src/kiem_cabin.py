@@ -213,7 +213,69 @@ def todo3_dms_su_kien_vs_frame(L):
     Sau giờ thực hành, bổ sung nhãn frame ngoài GIA_TRI và hai sự kiện cùng loại chồng nhau.
     Dùng các mã quy tắc trong bảng mã QC để report được chấm đúng loại lỗi.
     """
-    pass
+    # sự kiện <-> (cột frame, giá trị); tỉ lệ tối thiểu frame khớp trong sự kiện (eyes_closed: không được có open)
+    COT = {"eyes_closed": ("eye", "closed"), "yawn": ("mouth", "yawn"), "phone": ("gaze", "phone")}
+    for clip, frs in L["frames"].items():
+        so_frame = [int(r["frame"]) for r in frs]
+        nhan = {int(r["frame"]): r for r in frs}
+        evs = L["events"].get(clip, [])
+
+        # a) sự kiện -> frame (bỏ sự kiện end < start hoặc quá ngắn: checker cơ bản đã cờ, việc cần làm là sửa/xoá sự kiện)
+        for e in evs:
+            s, t, ten = int(e["start"]), int(e["end"]), e["event"]
+            if t < s or ten not in COT or t - s + 1 < SO_FRAME_TOI_THIEU[ten]:
+                continue
+            cot, gt = COT[ten]
+            trong = [nhan[f] for f in range(s, t + 1) if f in nhan]
+            if not trong:
+                continue
+            if ten == "eyes_closed":
+                mo = [int(r["frame"]) for r in trong if r["eye"] == "open"]
+                if mo:
+                    flag("dms", clip, f"{s}-{t}", "su_kien_vs_frame", "cao", "DMS",
+                         f"dòng {e['row']}: eyes_closed có {len(mo)} frame eye=open ({mo[0]}-{mo[-1]})")
+            else:
+                khop = sum(r[cot] == gt for r in trong)
+                if khop * 2 < len(trong):
+                    flag("dms", clip, f"{s}-{t}", "su_kien_vs_frame", "cao", "DMS",
+                         f"dòng {e['row']}: {ten} chỉ {khop}/{len(trong)} frame {cot}={gt}")
+
+        # b) frame -> sự kiện: đoạn đủ dài mà không có sự kiện cùng loại phủ >= một nửa
+        #    (sự kiện gõ đảo start/end vẫn tính là có, theo khoảng min-max, để không cờ trùng)
+        for ten, (cot, gt) in COT.items():
+            khoang = [(min(int(e["start"]), int(e["end"])), max(int(e["start"]), int(e["end"])))
+                      for e in evs if e["event"] == ten]
+            for i, j in runs([r[cot] == gt for r in frs]):
+                a, b = so_frame[i], so_frame[j]
+                dai = b - a + 1
+                if dai < SO_FRAME_TOI_THIEU[ten]:
+                    continue
+                phu = max((min(b, t) - max(a, s) + 1 for s, t in khoang), default=0)
+                if phu * 2 < dai:
+                    flag("dms", clip, f"{a}-{b}", "frame_thieu_su_kien", "cao", "DMS",
+                         f"{cot}={gt} liên tục {dai} frame nhưng không có sự kiện {ten} phủ (phủ {max(phu, 0)})")
+
+        # c) nhãn frame ngoài tập giá trị (kể cả ô trống)
+        for cot, hop_le in GIA_TRI.items():
+            sai = defaultdict(list)
+            for r in frs:
+                if r[cot] not in hop_le:
+                    sai[r[cot]].append(int(r["frame"]))
+            for gt, ds in sai.items():
+                for a, b in gop_frame(ds):
+                    flag("dms", clip, f"{a}-{b}", "gia_tri_khong_hop_le", "tb", "DMS",
+                         f"{cot}='{gt}' không thuộc {hop_le}")
+
+        # d) hai sự kiện cùng loại chồng nhau
+        for ten in COT:
+            ds = sorted((min(int(e["start"]), int(e["end"])), max(int(e["start"]), int(e["end"])), e["row"])
+                        for e in evs if e["event"] == ten)
+            for k in range(len(ds)):
+                for m in range(k + 1, len(ds)):
+                    s1, t1, r1 = ds[k]; s2, t2, r2 = ds[m]
+                    if s2 <= t1:
+                        flag("dms", clip, f"{s2}-{min(t1, t2)}", "chong_lan", "cao", "DMS",
+                             f"dòng {r1} ({s1}-{t1}) và dòng {r2} ({s2}-{t2}): hai sự kiện {ten} chồng nhau")
 
 def todo4_dms_ear(L):
     """TODO-4 (DMS × Bài 3). EAR đối chiếu nhãn eye — NGƯỠNG THEO TỪNG CLIP.
