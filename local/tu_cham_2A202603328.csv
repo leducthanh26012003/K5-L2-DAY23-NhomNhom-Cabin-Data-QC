@@ -1,0 +1,7 @@
+nhom_ky_nang,buoi,diem_1_den_3,bang_chung (1 câu),viec_cu_the_truoc_Day24
+"Thu thập (theo yêu cầu, theo lỗi model, dataset công khai)",Day 16,2,"Làm phần member 4 rà near-duplicate (pairs.csv, make_review.py) trong repo nhóm Day 16.",Đọc lại tiêu chí thu theo lỗi model để viết yêu cầu thu cho ô khau_trang thiếu ở CAB-B01.
+Synthetic & domain gap,Day 17–18,2,"Day 17 rà 30 ảnh CARLA và gán 24 ảnh AI; Day 18 ra nhãn, sửa nhãn r019, r058 và viết báo cáo domain gap.",Ghi 1 trang so sánh lỗi nhãn ảnh synthetic và ảnh thật để dùng khi kiểm synth_trong_test.
+Pipeline & active learning,Day 19,2,Gán nhãn đủ vòng 0–2 và nộp pipeline active learning Day 19.,Chạy lại notebook Day 19 và ghi tiêu chí chọn mẫu đã dùng.
+Road elements & SVM,Day 20,3,"Data lead Nhom5000: scrub export, metadata 7 clip, báo cáo IAA hai vòng v0→v1 trên clip_086.",Đọc lại 3 CR đã duyệt để áp dụng khi viết quy tắc OMS nâng cao.
+Gán nhãn DMS & OMS,Day 21–22,2,"Day 21 gom 6 ZIP, chạy normalize/check/compare/qc, điền review_log và qc_form (Rework batch); Day 22 cài gói class-b và chuẩn bị task lượt 2.",Hoàn tất export OMS/Pose Day 22 và tự kiểm bằng oms_lab check.
+"Cabin: thu, đồng ý, script QC",Day 23,3,"Viết TODO-1/2 (hồ sơ bắt 11/11 lỗi trên lô luyện), xác nhận 27 cờ hồ sơ + 3 lỗi kiểm tay (I-001…I-030), điền Ô 4.","Viết tuychon_danh_tinh_nang_cao bắt tên viết thường, toạ độ trần, biển số và bỏ cờ 'GPS tắt'."
